@@ -1,0 +1,17 @@
+{
+  "appId": "com.lonerfy.terminalnoir",
+  "appName": "Terminal Noir",
+  "webDir": "dist",
+  "backgroundColor": "#050506",
+  "android": {
+    "backgroundColor": "#050506",
+    "allowMixedContent": false
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 600,
+      "backgroundColor": "#050506",
+      "showSpinner": false
+    }
+  }
+}

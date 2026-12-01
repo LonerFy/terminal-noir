@@ -1,0 +1,23 @@
+node_modules/
+dist/
+shots/
+test/e2e*.mjs
+*.log
+
+# Android / Gradle (régénérés par le build)
+android/.gradle/
+android/build/
+android/app/build/
+android/capacitor-cordova-android-plugins/build/
+android/local.properties
+android/.idea/
+android/app/src/main/assets/public/
+*.apk
+*.keystore
+!android/app/src/main/assets/capacitor.config.json
+
+.DS_Store
+.vite/
+
+# Projet Android natif : régénéré par `npx cap add android` (local et CI)
+/android/
