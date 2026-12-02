@@ -1,6 +1,6 @@
 [package]
 name = "terminal-noir"
-version = "1.1.0"
+version = "1.1.1"
 description = "Terminal Noir"
 authors = ["LonerFy"]
 license = ""
