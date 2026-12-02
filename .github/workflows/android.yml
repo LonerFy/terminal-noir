@@ -1,7 +1,7 @@
 name: Build APK
 
 # Construit l'APK Android de Terminal Noir dans le cloud GitHub.
-# Déclenche : à chaque push sur main, et manuellement (onglet Actions > Run workflow).
+# Déclenche : push sur main, tags v* (Release APK + installeur Windows), et manuellement.
 on:
   push:
     branches: [main]
@@ -59,3 +59,42 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           files: android/app/build/outputs/apk/debug/app-debug.apk
+
+  # Installeur Windows (Tauri 2). Séquencé après l'APK pour que les deux
+  # s'attachent à la même Release sans course à la création.
+  build-windows:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build-apk
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v4
+
+      - name: Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Rust stable
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Rust
+        uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - name: Installer les dépendances
+        run: npm ci
+
+      - name: Build Tauri et attacher à la Release
+        uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tagName: ${{ github.ref_name }}
+          releaseName: 'Terminal Noir ${{ github.ref_name }}'
+          releaseDraft: false
+          prerelease: false

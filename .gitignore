@@ -21,3 +21,7 @@ android/app/src/main/assets/public/
 
 # Projet Android natif : régénéré par `npx cap add android` (local et CI)
 /android/
+
+# Tauri
+src-tauri/target/
+src-tauri/gen/
