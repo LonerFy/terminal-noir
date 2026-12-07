@@ -68,7 +68,8 @@ jobs:
           SIGNER=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)apksigner
           want=$(keytool -list -v -keystore keys/debug.keystore -storepass android -alias androiddebugkey \
             | awk '/SHA256:/{print $2}' | tr -d ':' | tr 'A-F' 'a-f')
-          got=$("$SIGNER" verify --print-certs "$APK" | awk -F': ' '/certificate SHA-256 digest/{print $2}' | head -1)
+          certs=$("$SIGNER" verify --print-certs "$APK"); echo "$certs"
+          got=$(echo "$certs" | grep 'SHA-256 digest' | grep -oE '[0-9a-f]{64}' | head -1)
           echo "attendu : $want"; echo "obtenu  : $got"
           test -n "$want" && [ "$want" = "$got" ]
 
