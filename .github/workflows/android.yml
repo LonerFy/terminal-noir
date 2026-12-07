@@ -60,7 +60,13 @@ jobs:
         working-directory: android
         run: |
           chmod +x gradlew
-          ./gradlew :app:assembleDebug --no-daemon
+          # Signature imposée explicitement : ne dépend pas de l'emplacement
+          # où AGP cherche sa clé debug sur le runner.
+          ./gradlew :app:assembleDebug --no-daemon \
+            -Pandroid.injected.signing.store.file="$GITHUB_WORKSPACE/keys/debug.keystore" \
+            -Pandroid.injected.signing.store.password=android \
+            -Pandroid.injected.signing.key.alias=androiddebugkey \
+            -Pandroid.injected.signing.key.password=android
 
       - name: Vérifier la signature (clé stable)
         run: |
