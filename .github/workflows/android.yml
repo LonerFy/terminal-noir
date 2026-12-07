@@ -40,6 +40,15 @@ jobs:
           if [ ! -d android ]; then npx cap add android; fi
           npx cap sync android
 
+      # android/ est régénéré à chaque build : sans cette étape l'APK repart
+      # avec l'icône Capacitor par défaut. Source : resources/ (fleuron).
+      - name: Générer les icônes Android (fleuron)
+        run: |
+          npx capacitor-assets generate --android \
+            --iconBackgroundColor '#050506' --iconBackgroundColorDark '#050506' \
+            --splashBackgroundColor '#050506' --splashBackgroundColorDark '#050506'
+          test -f android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_foreground.png
+
       - name: Compiler l'APK (debug)
         working-directory: android
         run: |

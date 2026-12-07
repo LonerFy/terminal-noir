@@ -235,3 +235,44 @@ body::before {
 .hidden { display: none !important; }
 ::-webkit-scrollbar { width: 5px; height: 5px; }
 ::-webkit-scrollbar-thumb { background: var(--line); border-radius: 3px; }
+
+/* ======================= Transitions « intrusion » (glitch) ======================= */
+#tn-fx { position: fixed; inset: 0; pointer-events: none; z-index: 90; display: none; overflow: hidden; }
+#tn-fx.on { display: block; }
+#tn-fx .tn-fxl { position: absolute; inset: 0; overflow: hidden; }
+#tn-fx .tn-fxl > .screen { display: flex !important; position: absolute; inset: 0; }
+#tn-fx .tn-fxl.red { mix-blend-mode: screen; opacity: 0.95; }
+#tn-fx .tn-fxl.red > .screen { filter: grayscale(1) brightness(1.6) contrast(1.3); }
+#tn-fx .tn-fxl.red::after { content: ''; position: absolute; inset: 0; background: #ff1622; mix-blend-mode: multiply; }
+#tn-fx .tn-fxl.bone { filter: grayscale(1) brightness(1.7); mix-blend-mode: screen; opacity: 0.45; }
+#tn-fx .tn-noise { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; mix-blend-mode: screen; }
+#tn-fx .tn-scan { position: absolute; inset: 0; opacity: 0; background: repeating-linear-gradient(0deg, rgba(0,0,0,0) 0 2px, rgba(0,0,0,.45) 3px, rgba(0,0,0,0) 4px); }
+#tn-fx.on .tn-scan { opacity: 0.6; }
+#tn-fx .tn-veil { position: absolute; inset: 0; background: #050506; opacity: 0; }
+#tn-fx .tn-cross { position: absolute; left: 50%; top: 38%; width: 150px; height: 150px; transform: translate(-50%, -50%) scale(.6); opacity: 0; }
+#tn-fx .tn-term { position: absolute; left: 50%; bottom: 9%; width: calc(100% - 32px); max-width: 400px; transform: translateX(-50%) translateY(14px); opacity: 0;
+  background: rgba(8,8,10,.94); border: 1px solid #2a2a32; border-radius: 10px;
+  box-shadow: 0 0 0 1px rgba(196,20,30,.25), 0 20px 60px -10px #000, 0 0 40px -12px rgba(196,20,30,.6); overflow: hidden; }
+#tn-fx .tn-bar { display: flex; gap: 6px; align-items: center; padding: 7px 10px; border-bottom: 1px solid #1f1f26; font-size: 10px; color: #6d6d78; }
+#tn-fx .tn-bar i { width: 8px; height: 8px; border-radius: 50%; background: #33333b; display: block; }
+#tn-fx .tn-bar i:first-child { background: var(--blood); }
+#tn-fx .tn-bar em { font-style: normal; margin-left: 6px; letter-spacing: 1px; }
+#tn-fx .tn-tt { font-family: var(--font-mono); font-size: 11.5px; line-height: 1.55; padding: 10px 12px 12px; min-height: 140px; white-space: pre-wrap; color: var(--ink); }
+#tn-fx .tn-tt .tn-p { color: var(--blood-bright); } #tn-fx .tn-tt .tn-w { color: var(--warn); }
+#tn-fx .tn-tt .tn-ok { color: var(--ok-bright); } #tn-fx .tn-tt .tn-d { color: var(--ink-dim); } #tn-fx .tn-tt .tn-b { color: var(--bone); }
+.tn-caret { display: inline-block; width: 7px; height: 13px; background: var(--blood-bright); vertical-align: -2px; animation: tn-blink .8s steps(1) infinite; }
+@keyframes tn-blink { 50% { opacity: 0; } }
+
+/* Icône fleuron animée (écran titre / icône) */
+.tn-ico .tn-slA, .tn-ico .tn-slB, .tn-ico .tn-slC { animation-duration: 3.2s; animation-iteration-count: infinite; animation-timing-function: steps(1); }
+.tn-ico .tn-slA { animation-name: tn-gA; } .tn-ico .tn-slB { animation-name: tn-gB; } .tn-ico .tn-slC { animation-name: tn-gC; }
+.tn-ico .tn-ghR { animation: tn-gR 3.2s steps(1) infinite; } .tn-ico .tn-ghW { animation: tn-gW 3.2s steps(1) infinite; }
+.tn-ico .tn-gem { animation: tn-gem 3.2s steps(1) infinite; } .tn-ico .tn-ln { animation: tn-lnA 3.2s steps(1) infinite; }
+@keyframes tn-gA { 0%,74%{transform:none} 76%{transform:translateX(-11px)} 79%{transform:translateX(5px)} 82%{transform:none} 90%{transform:translateX(-4px)} 92%{transform:none} }
+@keyframes tn-gB { 0%,74%{transform:none} 76%{transform:translateX(14px)} 78%{transform:translateX(-8px)} 81%{transform:translateX(3px)} 84%{transform:none} 91%{transform:translateX(6px)} 93%{transform:none} }
+@keyframes tn-gC { 0%,75%{transform:none} 77%{transform:translateX(-6px)} 80%{transform:translateX(9px)} 83%{transform:none} }
+@keyframes tn-gR { 0%,74%{opacity:0;transform:none} 76%{opacity:.85;transform:translate(-6px,1px)} 80%{opacity:.6;transform:translate(5px,0)} 84%,100%{opacity:0;transform:none} }
+@keyframes tn-gW { 0%,75%{opacity:0;transform:none} 77%{opacity:.4;transform:translate(7px,-1px)} 82%{opacity:.25;transform:translate(-3px,0)} 85%,100%{opacity:0} }
+@keyframes tn-gem { 0%,74%{opacity:1} 76%{opacity:.3} 78%{opacity:1} 80%{opacity:.5} 83%,100%{opacity:1} }
+@keyframes tn-lnA { 0%,75%{opacity:0} 76%{opacity:.9;transform:translateY(62px)} 79%{opacity:.7;transform:translateY(118px)} 82%,100%{opacity:0} }
+@media (prefers-reduced-motion: reduce) { .tn-ico * { animation: none !important; } }

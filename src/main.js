@@ -1,6 +1,7 @@
 import './styles.css';
 import { Game } from './engine/game.js';
 import { MISSIONS, ACTS, missionById, missionIndex, LESSONS, sandbox } from './levels/index.js';
+import { glitchTransition, fleuronSVG } from './glitch.js';
 
 const SAVE_KEY = 'terminal-noir-save-v1';
 const $ = (s, r = document) => r.querySelector(s);
@@ -120,8 +121,15 @@ app.innerHTML = `
 
 // ---------------- Navigation ----------------
 let current = null; // { mission, game }
-function show(id) {
+function swapScreen(id) {
   document.querySelectorAll('.screen').forEach((s) => s.classList.toggle('active', s.id === 'screen-' + id));
+}
+// show(id) joue la transition « intrusion » ; {instant:true} pour un changement sec,
+// {short:true} pour la version courte (retours), dest = clé de script du terminal.
+function show(id, opts = {}) {
+  if (opts.instant) { swapScreen(id); return; }
+  const len = opts.len || (opts.short ? 'short' : 'med');
+  glitchTransition(() => swapScreen(id), { len, dest: id });
 }
 
 $('#btn-start').onclick = () => {
@@ -143,15 +151,15 @@ $('#btn-reset').onclick = () => {
 };
 document.querySelectorAll('[data-go]').forEach((b) => (b.onclick = () => {
   const g = b.dataset.go;
-  if (g === 'title') { refreshTitle(); show('title'); }
-  else if (g === 'map') openMap();
+  if (g === 'title') { refreshTitle(); show('title', { short: true }); }
+  else if (g === 'map') openMap({ short: true });
 }));
 $('#term-back').onclick = () => {
-  if (current && current.mission.sandbox) { refreshTitle(); show('title'); return; }
+  if (current && current.mission.sandbox) { refreshTitle(); show('title', { short: true }); return; }
   if (current && !current.game.state.finished && current.game.state.log.length > 2) {
     if (!confirm('Quitter la mission ? La progression de cette mission sera perdue.')) return;
   }
-  openMap();
+  openMap({ short: true });
 };
 
 function refreshTitle() {
@@ -163,7 +171,7 @@ function refreshTitle() {
 }
 
 // ---------------- Carte ----------------
-function openMap() {
+function openMap(opts = {}) {
   const scroll = $('#map-scroll');
   const unlocked = save.unlockedIndex();
   scroll.innerHTML = '';
@@ -188,7 +196,7 @@ function openMap() {
     scroll.appendChild(el);
   }
   $('#map-prog').textContent = Object.keys(save.get().completed).length + ' / ' + MISSIONS.length;
-  show('map');
+  show('map', opts);
 }
 
 // ---------------- Briefing ----------------
@@ -255,7 +263,7 @@ function startMission(m) {
   buildKeybar(m);
   printBanner(m);
   if (!sb) { renderMeters(); renderObjStrip(); }
-  show('term');
+  show('term', { len: 'long' });
   setTimeout(() => inputEl.focus(), 150);
 }
 
@@ -398,7 +406,7 @@ Tu refermes le terminal. Quelque part, une autre lumière rouge clignote. Il y a
       <button class="btn ghost" id="e-title">Écran titre</button>
     </div>`;
   $('#e-map').onclick = () => { modal.classList.remove('active'); openMap(); };
-  $('#e-title').onclick = () => { modal.classList.remove('active'); refreshTitle(); show('title'); };
+  $('#e-title').onclick = () => { modal.classList.remove('active'); refreshTitle(); show('title', { short: true }); };
 }
 
 // ---------------- Panneau objectifs (modale rapide) ----------------
@@ -529,5 +537,8 @@ const shortObj = (l) => l.replace(/\s*\(.*?\)\s*/g, '').split(/[:—]/)[0].slice
 // ---------------- Boot ----------------
 refreshTitle();
 refreshLearnBtn();
+// icône animée (fleuron glitché) à la place du sigle de l'écran titre
+const sigilEl = document.querySelector('#screen-title .sigil');
+if (sigilEl) { sigilEl.innerHTML = fleuronSVG(76, '17px'); sigilEl.style.cssText = 'display:flex;justify-content:center;margin-bottom:10px;filter:drop-shadow(0 0 26px rgba(184,18,27,.45))'; }
 // empêche le zoom double-tap sur mobile
 document.addEventListener('dblclick', (e) => e.preventDefault(), { passive: false });
